@@ -1,0 +1,188 @@
+@charset "UTF-8";
+
+@font-face {
+  font-family: "FiraCode";
+  src: url(./assets/fonts/FiraCode-Regular.otf) format("opentype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "FiraCode-Retina";
+  src: url(./assets/fonts/FiraCode-Retina.otf) format("opentype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+html {
+  box-sizing: border-box;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  height: 100%;
+  min-height: 100%;
+  font-family: "FiraCode", monospace;
+  overflow: hidden;
+  font-size: 100%;
+  line-height: 1.25;
+  background: rgba(0, 43, 54, 1);
+  color: rgba(130, 150, 150, 1);
+  padding: 0;
+  margin: 0;
+  -webkit-user-select: none;
+}
+
+/* macOS uses Retina font */
+@media (-webkit-min-device-pixel-ratio: 2) {
+  body {
+    font-family: "FiraCode-Retina", monospace;
+  }
+}
+
+#app {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 43, 54, 1);
+  color: rgba(130, 150, 150, 1);
+}
+
+/* macOS transparent background */
+.platform-darwin #app {
+  background: transparent;
+}
+
+/* "Already saved" toast */
+.nosave {
+  z-index: 4;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.4);
+  line-height: 2rem;
+  border-radius: 0.5rem;
+  padding: 0 0.5rem;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) bottom;
+  bottom: -4em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.nosave.active {
+  bottom: 0.5rem;
+}
+
+/* macOS title bar drag region */
+.titlebar {
+  z-index: 10;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 1.5rem;
+  -webkit-app-region: drag;
+  pointer-events: none;
+}
+
+/* Shortcuts overlay */
+.shortcuts {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  width: calc(100vw - 2rem);
+  height: calc(100vh - 2rem);
+  background: rgba(0, 38, 48, 0.95);
+  padding: 1rem 1rem 0;
+  color: rgba(130, 150, 150, 1);
+  z-index: 99;
+  box-shadow: 0 0 3rem 3rem rgba(0, 0, 0, 0.3);
+  overflow: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.3s ease opacity;
+  border-radius: 4px;
+}
+
+.shortcuts.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.shortcuts h3 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+
+.shortcuts button {
+  line-height: 1.6rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: block;
+  position: fixed;
+  right: 2.5rem;
+  top: 2.5rem;
+  border-radius: 1.5rem;
+  background: rgba(0, 0, 0, 0.3);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 1rem;
+  vertical-align: middle;
+  border: 0;
+  outline: none;
+  transition: 0.15s ease all;
+  cursor: pointer;
+}
+
+.shortcuts button:hover,
+.shortcuts button:focus {
+  background: rgba(0, 0, 0, 0.5);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.shortcuts ul {
+  list-style: none;
+}
+
+.shortcuts li {
+  list-style: none;
+  line-height: 1.5;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.shortcuts li span:first-child {
+  width: 11rem;
+  flex-shrink: 0;
+}
+
+.shortcuts li span:last-child {
+  flex: 1;
+}
+
+.shortcuts li,
+.shortcuts kbd {
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+.shortcuts kbd {
+  display: inline-block;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 2px 4px;
+  border-radius: 2px;
+}
