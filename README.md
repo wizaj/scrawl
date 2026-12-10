@@ -5,8 +5,9 @@ rewrite of [FromScratch](https://github.com/Kilian/fromscratch) using Tauri 2,
 Svelte 5, CodeMirror 6, and Vite.
 
 The rewrite is under active development. See [REWRITE_PLAN.md](./REWRITE_PLAN.md)
-for the current audit, remaining parity work, and release roadmap. The original
-Electron application remains available under [`legacy/`](./legacy/).
+for the current audit, remaining parity work, and release roadmap, and
+[MACOS_HANDOVER.md](./MACOS_HANDOVER.md) for building and verifying on macOS.
+The original Electron application remains available under [`legacy/`](./legacy/).
 
 ## Features
 
@@ -50,11 +51,18 @@ Build the frontend:
 npm run build
 ```
 
-Check the Rust backend and build an unpackaged debug application:
+Run the frontend and Rust unit tests:
+
+```sh
+npm test
+cargo test --locked --manifest-path src-tauri/Cargo.toml
+```
+
+Check the Rust backend and build a standalone unpackaged executable:
 
 ```sh
 cargo check --locked --manifest-path src-tauri/Cargo.toml
-npm run tauri -- build --debug --no-bundle
+npx tauri build --no-bundle
 ```
 
 ## Data
@@ -63,15 +71,16 @@ In normal mode, content is stored at `~/.scrawl/content.txt` and settings at
 `~/.scrawl/settings.json`.
 
 Passing `--portable` stores both files in a `scrawl-data` directory next to the
-executable:
+executable, or in a custom directory when provided:
 
 ```sh
 scrawl --portable
+scrawl --portable path/to/notes
 ```
 
-Custom portable directories and automatic migration from the legacy
-`~/.fromscratch/content.txt` location are planned but not implemented yet.
-Back up existing content before testing the rewrite with important data.
+In normal mode, if `~/.scrawl/content.txt` does not yet exist and a legacy
+`~/.fromscratch/content.txt` file is present, Scrawl copies it automatically on
+first launch while leaving the legacy file intact.
 
 ## Keyboard shortcuts
 

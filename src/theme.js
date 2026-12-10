@@ -13,7 +13,7 @@ export const scrawlTheme = EditorView.theme(
   {
     '&': {
       color: TEXT,
-      backgroundColor: BG,
+      backgroundColor: 'transparent',
       height: '100%',
       fontFamily: '"FiraCode-Retina", "FiraCode", monospace',
       fontSize: 'inherit',

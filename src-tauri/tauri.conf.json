@@ -20,7 +20,8 @@
         "visible": false,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "transparent": true
+        "transparent": false,
+        "backgroundColor": "#002b36"
       }
     ],
     "security": {

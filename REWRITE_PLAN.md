@@ -2,48 +2,40 @@
 
 ## Current state
 
-- Working branch: `main`
-- Upstream default branch: `origin/master` (the remote does not currently have a `main` branch)
-- Branch position after Phase 0: three commits ahead of `origin/master`, zero
-  commits behind
+- Working branch: `master` (synced with `origin/master`; renaming the remote
+  default branch to `main` remains optional under Phase 4)
 - Stack: Tauri 2, Svelte 5, CodeMirror 6, and Vite 6
-- Verification completed on 2026-07-29:
-  - `npm run build` passes in the current checkout
-  - `cargo check --locked` passes
-  - `cargo test --locked` passes with zero tests
-  - `npm run tauri -- build --debug --no-bundle` passes
-  - `npm audit --omit=dev` reports no production dependency vulnerabilities
-  - Full `npm audit` reports no known vulnerabilities after the Phase 0
-    dependency refresh
-
-The branch was rebased against the fetched upstream default branch. The rebase
-was a no-op because the rewrite already starts at the current `origin/master`
-tip.
+- Latest verification on Windows (`x86_64-pc-windows-msvc`):
+  - `npm test` passes (7 frontend unit tests)
+  - `npm run build` passes
+  - `cargo test --locked` passes (6 Rust storage unit tests)
+  - `cargo clippy --locked --all-targets` passes cleanly
+  - Standalone Windows release binary builds and smoke-tests cleanly at
+    `src-tauri/target/release/scrawl.exe`
 
 ## Audit findings
 
 ### Release blockers
 
-1. There is no automated test coverage or CI workflow for the rewrite.
-2. Frontend persistence errors are swallowed, so a failed autosave is invisible
-   to the user and risks silent data loss.
-3. Content and settings writes are direct replacements rather than atomic
-   writes. A crash or interrupted write can corrupt the only scratchpad.
+1. There is no CI workflow or end-to-end smoke test yet (unit tests for core
+   storage and editor logic are now in place).
+2. ~~Frontend persistence errors are swallowed~~ — resolved in Phase 1.
+3. ~~Content and settings writes are direct replacements~~ — resolved in Phase 1
+   with atomic temp-file + rename writes.
 
 ### Parity gaps
 
-The first rewrite commit covers the core editor experience, but it does not yet
-match the legacy application completely:
+The rewrite covers the core editor experience, Phase 1 data safety, and initial
+macOS window/menu/vibrancy wiring, but it does not yet match the legacy
+application completely:
 
 - folded sections are not restored between launches;
 - window bounds and maximized state are not restored;
 - single-instance behavior is absent;
-- `--portable` does not accept a caller-supplied directory and uses different
-  storage semantics from the legacy application;
-- platform menus, explicit quit shortcuts, fullscreen escape behavior, and
-  update messaging are absent;
-- macOS vibrancy/background behavior has not been reproduced;
-- drag-and-drop prevention and external-link handling have not been verified.
+- update messaging is absent;
+- macOS vibrancy, overlay titlebar, and native menu bar are implemented in code
+  and ready for build/visual verification on macOS (see [MACOS_HANDOVER.md](./MACOS_HANDOVER.md));
+- external-link handling has not been verified.
 
 ### Repository and delivery gaps
 
@@ -78,13 +70,23 @@ Acceptance criteria:
 
 ### Phase 1 — Protect user data
 
-1. Introduce typed settings and storage results instead of raw JSON and empty
-   catches.
-2. Write content and settings atomically with temporary files plus rename.
-3. Flush pending content on application/window close.
-4. Show a persistent, actionable save-error state and retry safely.
-5. Add migration or explicit import for the legacy content location.
-6. Define and test normal, portable, and custom portable storage paths.
+Status: completed (plus Windows runtime fixes for `indentWithTab`, fold toggle,
+auto-indent on Enter, window-level shortcuts, close/quit, fullscreen Escape,
+and non-transparent Windows chrome).
+
+1. Introduced typed settings (`AppSettings`) and storage results
+   (`ContentLoadResult`, `SettingsLoadResult`, `StorageError`) in
+   `src-tauri/src/storage.rs` instead of raw JSON and empty catches.
+2. Implemented atomic temp-file + sync + rename writes (with Windows sharing
+   retry) for content and settings.
+3. Added serialized autosave scheduling and pending-save flush on window close
+   and `Cmd/Ctrl+S`.
+4. Added persistent, actionable load/save error banners with retry and
+   safe read-only fallback when initial content read fails.
+5. Added automatic, non-destructive migration from `~/.fromscratch/content.txt`
+   on first launch when `~/.scrawl/content.txt` does not exist.
+6. Added `--portable`, `--portable <DIR>`, and `--portable=<DIR>` path
+   resolution with Rust unit tests.
 
 Acceptance criteria:
 
@@ -142,6 +144,7 @@ Acceptance criteria:
 
 ## Recommended next slice
 
-Begin Phase 1 with typed storage errors, atomic writes, pending-save flush, and
-visible retry behavior. Complete that data-safety slice before adding further
-parity features.
+Complete Phase 2 by adding a CI workflow (lint/format, `npm test`, `npm run build`,
+`cargo clippy`, `cargo test`, and cross-platform Tauri builds) and an automated
+end-to-end smoke test, then proceed to Phase 3 parity items (fold restoration,
+window state restoration, single-instance behavior).
